@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}About Pre-eclampsia Disease Detector{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 sm:px-0">
+    <!-- Hero Section -->
+    <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">
+            About Pre-eclampsia Disease Detector
+        </h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Learn about pre-eclampsia, its symptoms, and how our AI-powered tool can help assess your risk.
+        </p>
+    </div>
+
+    <!-- What is Pre-eclampsia -->
+    <div class="max-w-4xl mx-auto mb-8">
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="bg-medical-blue text-white px-6 py-4">
+                <h2 class="text-2xl font-bold">What is Pre-eclampsia?</h2>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-700 mb-4">
+                    Pre-eclampsia is a serious pregnancy complication characterized by high blood pressure and signs of damage to another organ system, most often the liver and kidneys. It usually begins after 20 weeks of pregnancy in women whose blood pressure had been normal.
+                </p>
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                    <p class="text-yellow-800">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <strong>Important:</strong> Pre-eclampsia can be life-threatening for both mother and baby if left untreated.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Symptoms -->
+    <div class="max-w-4xl mx-auto mb-8">
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="bg-medical-red text-white px-6 py-4">
+                <h2 class="text-2xl font-bold">Common Symptoms</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Physical Symptoms</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-heartbeat text-medical-red mt-1 mr-3"></i>
+                                <span>High blood pressure (≥140/90 mmHg)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-tint text-medical-blue mt-1 mr-3"></i>
+                                <span>Protein in urine (proteinuria)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-head-side-virus text-medical-orange mt-1 mr-3"></i>
+                                <span>Severe headaches</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-eye text-medical-purple mt-1 mr-3"></i>
+                                <span>Vision problems (blurred vision, spots)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-weight text-medical-green mt-1 mr-3"></i>
+                                <span>Rapid weight gain</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-hand-paper text-medical-yellow mt-1 mr-3"></i>
+                                <span>Swelling in hands and face</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Laboratory Signs</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-flask text-medical-green mt-1 mr-3"></i>
+                                <span>Elevated liver enzymes</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-microscope text-medical-blue mt-1 mr-3"></i>
+                                <span>Low platelet count</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-vial text-medical-red mt-1 mr-3"></i>
+                                <span>Kidney dysfunction</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Factors -->
+    <div class="max-w-4xl mx-auto mb-8">
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="bg-medical-green text-white px-6 py-4">
+                <h2 class="text-2xl font-bold">Risk Factors</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">High Risk Factors</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-baby text-medical-pink mt-1 mr-3"></i>
+                                <span>First pregnancy</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-history text-medical-blue mt-1 mr-3"></i>
+                                <span>Previous pre-eclampsia</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-users text-medical-green mt-1 mr-3"></i>
+                                <span>Family history of pre-eclampsia</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-heartbeat text-medical-red mt-1 mr-3"></i>
+                                <span>Chronic hypertension</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-syringe text-medical-orange mt-1 mr-3"></i>
+                                <span>Diabetes</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Moderate Risk Factors</h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-calendar-alt text-medical-blue mt-1 mr-3"></i>
+                                <span>Age over 35 or under 20</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-weight text-medical-green mt-1 mr-3"></i>
+                                <span>Obesity (BMI > 30)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-baby text-medical-pink mt-1 mr-3"></i>
+                                <span>Multiple pregnancy (twins, triplets)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-clock text-medical-orange mt-1 mr-3"></i>
+                                <span>Pregnancy interval > 10 years</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How Our Tool Works -->
+    <div class="max-w-4xl mx-auto mb-8">
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <div class="bg-medical-purple text-white px-6 py-4">
+                <h2 class="text-2xl font-bold">How Our AI Tool Works</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-brain text-2xl text-medical-blue"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">Machine Learning</h3>
+                        <p class="text-gray-600 text-sm">Our AI model analyzes medical data patterns to assess pre-eclampsia risk.</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-chart-line text-2xl text-medical-green"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">Risk Assessment</h3>
+                        <p class="text-gray-600 text-sm">Provides probability scores and identifies key risk factors.</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="bg-orange-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-lightbulb text-2xl text-medical-orange"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2">Recommendations</h3>
+                        <p class="text-gray-600 text-sm">Suggests appropriate medical actions based on risk level.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-red-800 mb-3">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                Important Disclaimer
+            </h3>
+            <ul class="text-red-700 space-y-2">
+                <li>• This tool is for educational and informational purposes only</li>
+                <li>• It should not replace professional medical advice, diagnosis, or treatment</li>
+                <li>• Always consult with qualified healthcare providers for medical concerns</li>
+                <li>• Seek immediate medical attention if you experience severe symptoms</li>
+                <li>• The AI model is trained on synthetic data and may not reflect real-world accuracy</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

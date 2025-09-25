@@ -1,0 +1,622 @@
+{% extends "base.html" %}
+
+{% block title %}MAX30102 Sensor Dashboard - Pre-eclampsia Detector{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 sm:px-0" x-data="sensorDashboard()">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-chart-line mr-3 text-medical-blue"></i>
+            MAX30102 Sensor Dashboard
+        </h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Real-time monitoring of heart rate, blood oxygen saturation, and temperature from ESP32 MAX30102 sensor via ThingSpeak
+        </p>
+        
+        <!-- Connection Status -->
+        <div class="mt-4 flex justify-center">
+            <div class="flex items-center px-4 py-2 rounded-full" 
+                 :class="connected ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                <div class="w-3 h-3 rounded-full mr-2" 
+                     :class="connected ? 'bg-green-500' : 'bg-red-500'"></div>
+                <span x-text="connected ? 'ThingSpeak Connected' : 'ThingSpeak Disconnected'"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sensor Cards -->
+    <div class="max-w-6xl mx-auto mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Heart Rate Card -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-red-500 to-pink-500 text-white p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Heart Rate</h3>
+                            <p class="text-red-100 text-sm">Beats per minute</p>
+                        </div>
+                        <i class="fas fa-heartbeat text-3xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-gray-900 mb-2" x-text="heartRate"></div>
+                        <div class="text-sm text-gray-500">BPM</div>
+                        <div class="mt-4 w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-red-500 h-2 rounded-full transition-all duration-500" 
+                                 :style="`width: ${Math.min(heartRate / 200 * 100, 100)}%`"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>0</span>
+                            <span>200</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SpO2 Card -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-500 to-cyan-500 text-white p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Blood Oxygen</h3>
+                            <p class="text-blue-100 text-sm">SpO2 saturation</p>
+                        </div>
+                        <i class="fas fa-lungs text-3xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-gray-900 mb-2" x-text="spo2"></div>
+                        <div class="text-sm text-gray-500">%</div>
+                        <div class="mt-4 w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full transition-all duration-500" 
+                                 :style="`width: ${spo2}%`"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>0%</span>
+                            <span>100%</span>
+                        </div>
+                        <div class="mt-2 text-xs" 
+                             :class="spo2 >= 95 ? 'text-green-600' : spo2 >= 90 ? 'text-yellow-600' : 'text-red-600'">
+                            <span x-text="spo2 >= 95 ? 'Normal' : spo2 >= 90 ? 'Low' : 'Critical'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperature Card -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-orange-500 to-red-500 text-white p-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Temperature</h3>
+                            <p class="text-orange-100 text-sm">Body temperature</p>
+                        </div>
+                        <i class="fas fa-thermometer-half text-3xl"></i>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-gray-900 mb-2" x-text="temperature"></div>
+                        <div class="text-sm text-gray-500">°C</div>
+                        <div class="mt-4 w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-orange-500 h-2 rounded-full transition-all duration-500" 
+                                 :style="`width: ${Math.max(0, Math.min((temperature - 35) / 5 * 100, 100))}%`"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>35°C</span>
+                            <span>40°C</span>
+                        </div>
+                        <div class="mt-2 text-xs" 
+                             :class="temperature >= 36 && temperature <= 37.5 ? 'text-green-600' : 'text-yellow-600'">
+                            <span x-text="temperature >= 36 && temperature <= 37.5 ? 'Normal' : 'Abnormal'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="max-w-6xl mx-auto mb-8">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-chart-area mr-2 text-medical-blue"></i>
+                Real-time Trends
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Heart Rate Chart -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-3 text-red-600">Heart Rate Trend</h4>
+                    <div class="relative h-64">
+                        <canvas id="heartRateChart"></canvas>
+                    </div>
+                </div>
+                <!-- SpO2 Chart -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-3 text-blue-600">SpO2 Trend</h4>
+                    <div class="relative h-64">
+                        <canvas id="spo2Chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="max-w-6xl mx-auto">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-gray-800 text-white p-4">
+                <h3 class="text-xl font-bold">Recent Readings</h3>
+                <p class="text-gray-300 text-sm">Last 10 sensor readings</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Heart Rate</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SpO2</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Temperature</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <template x-for="reading in recentReadings" :key="reading.timestamp">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" x-text="reading.time"></td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="text-sm font-medium text-red-600" x-text="reading.heartRate + ' BPM'"></span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="text-sm font-medium text-blue-600" x-text="reading.spo2 + '%'"></span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="text-sm font-medium text-orange-600" x-text="reading.temperature + '°C'"></span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs rounded-full" 
+                                          :class="reading.spo2 >= 95 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'"
+                                          x-text="reading.spo2 >= 95 ? 'Normal' : 'Alert'"></span>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ThingSpeak Integration Info -->
+    <div class="max-w-6xl mx-auto mt-8">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-blue-800 mb-3">
+                <i class="fas fa-cloud mr-2"></i>
+                ThingSpeak Integration
+            </h3>
+            <div class="text-blue-700 space-y-2">
+                <p><strong>Data Source:</strong> ESP32 MAX30102 → ThingSpeak → Dashboard</p>
+                <p><strong>ThingSpeak Channel:</strong> Configured in <code class="bg-white px-2 py-1 rounded">thingspeak_config.py</code></p>
+                <p><strong>Field Mapping:</strong></p>
+                <ul class="list-disc list-inside ml-4 space-y-1">
+                    <li>Field 1: Heart Rate (BPM)</li>
+                    <li>Field 2: SpO2 (%)</li>
+                    <li>Field 3: Temperature (°C)</li>
+                </ul>
+                <p><strong>Update Rate:</strong> Data refreshes every 5 seconds from ThingSpeak</p>
+                <div class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                    <p class="text-yellow-800 text-sm">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Make sure to update your ThingSpeak channel ID and API key in the configuration file.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function sensorDashboard() {
+    return {
+        connected: false,
+        heartRate: 0,
+        spo2: 0,
+        temperature: 0,
+        lastUpdate: null,
+        recentReadings: [],
+        heartRateChart: null,
+        spo2Chart: null,
+        heartRateData: [],
+        spo2Data: [],
+        timeLabels: [],
+
+        init() {
+            console.log('Initializing dashboard...');
+            
+            // Initialize charts after a longer delay to ensure DOM is ready
+            setTimeout(() => {
+                console.log('Starting chart initialization...');
+                this.initCharts();
+                this.loadHistoricalData();
+            }, 500);
+            
+            this.connectWebSocket();
+        },
+
+        destroy() {
+            // Clean up charts when component is destroyed
+            if (this.heartRateChart) {
+                this.heartRateChart.destroy();
+                this.heartRateChart = null;
+            }
+            if (this.spo2Chart) {
+                this.spo2Chart.destroy();
+                this.spo2Chart = null;
+            }
+        },
+
+        connectWebSocket() {
+            const socket = io();
+            
+            socket.on('connect', () => {
+                console.log('Connected to server');
+                this.connected = true;
+                
+                // Request initial data when connected
+                this.fetchCurrentData();
+            });
+
+            socket.on('sensor_update', (data) => {
+                console.log('Received sensor update:', data);
+                this.updateSensorData(data);
+            });
+
+            socket.on('disconnect', () => {
+                console.log('Disconnected from server');
+                this.connected = false;
+            });
+            
+            // Also set up polling as backup
+            setInterval(() => {
+                this.fetchCurrentData();
+            }, 5000); // Fetch every 5 seconds
+        },
+
+        fetchCurrentData() {
+            // Fetch current sensor data
+            fetch('/api/thingspeak-data')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Fetched current data:', data);
+                    this.updateSensorData(data);
+                })
+                .catch(error => {
+                    console.error('Error fetching current data:', error);
+                });
+        },
+
+        loadHistoricalData() {
+            // Load historical data from ThingSpeak
+            fetch('/api/thingspeak-history')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Historical data received:', data);
+                    if (data.history && data.history.length > 0) {
+                        // Clear existing data
+                        this.timeLabels = [];
+                        this.heartRateData = [];
+                        this.spo2Data = [];
+                        
+                        // Populate charts with ALL historical data (reverse to show chronological order)
+                        data.history.reverse().forEach(point => {
+                            const time = new Date(point.timestamp).toLocaleTimeString();
+                            this.timeLabels.push(time);
+                            this.heartRateData.push(point.heart_rate);
+                            this.spo2Data.push(point.spo2);
+                        });
+                        
+                        console.log('Chart data loaded:', {
+                            timeLabels: this.timeLabels.length,
+                            heartRateData: this.heartRateData.length,
+                            spo2Data: this.spo2Data.length
+                        });
+                        
+                        // Update charts using the new method
+                        this.updateChartData('heartRateChart', this.timeLabels, this.heartRateData);
+                        this.updateChartData('spo2Chart', this.timeLabels, this.spo2Data);
+                    } else {
+                        console.log('No historical data available');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading historical data:', error);
+                });
+        },
+
+        updateSensorData(data) {
+            this.connected = data.connected;
+            this.heartRate = data.heart_rate;
+            this.spo2 = data.spo2;
+            this.temperature = data.temperature;
+            this.lastUpdate = data.last_update;
+
+            // Add to recent readings
+            const reading = {
+                timestamp: Date.now(),
+                time: new Date().toLocaleTimeString(),
+                heartRate: data.heart_rate,
+                spo2: data.spo2,
+                temperature: data.temperature
+            };
+
+            this.recentReadings.unshift(reading);
+            if (this.recentReadings.length > 10) {
+                this.recentReadings.pop();
+            }
+
+            // Update charts
+            this.updateCharts(data);
+        },
+
+        initCharts() {
+            try {
+                // Destroy existing charts first
+                if (this.heartRateChart) {
+                    this.heartRateChart.destroy();
+                    this.heartRateChart = null;
+                }
+                if (this.spo2Chart) {
+                    this.spo2Chart.destroy();
+                    this.spo2Chart = null;
+                }
+
+                // Initialize Heart Rate Chart
+                this.initSingleChart('heartRateChart');
+                
+                // Initialize SpO2 Chart
+                this.initSingleChart('spo2Chart');
+                
+                console.log('Charts initialized successfully');
+            } catch (error) {
+                console.error('Error initializing charts:', error);
+            }
+        },
+
+        updateCharts(data) {
+            try {
+                const now = new Date().toLocaleTimeString();
+                
+                // Check if this is a new data point (avoid duplicates)
+                const lastTime = this.timeLabels[this.timeLabels.length - 1];
+                if (lastTime !== now) {
+                    // Add new data point
+                    this.timeLabels.push(now);
+                    this.heartRateData.push(data.heart_rate);
+                    this.spo2Data.push(data.spo2);
+
+                    // Keep only last 50 points for better visualization
+                    if (this.timeLabels.length > 50) {
+                        this.timeLabels.shift();
+                        this.heartRateData.shift();
+                        this.spo2Data.shift();
+                    }
+
+                    // Update charts safely with proper checks
+                    this.updateChartData('heartRateChart', this.timeLabels, this.heartRateData);
+                    this.updateChartData('spo2Chart', this.timeLabels, this.spo2Data);
+                    
+                    console.log('Charts updated with new data point:', {
+                        time: now,
+                        heartRate: data.heart_rate,
+                        spo2: data.spo2,
+                        totalPoints: this.timeLabels.length
+                    });
+                } else {
+                    // Update existing data point
+                    if (this.heartRateData.length > 0) {
+                        this.heartRateData[this.heartRateData.length - 1] = data.heart_rate;
+                        this.spo2Data[this.spo2Data.length - 1] = data.spo2;
+                        
+                        // Update charts
+                        this.updateChartData('heartRateChart', null, this.heartRateData);
+                        this.updateChartData('spo2Chart', null, this.spo2Data);
+                        
+                        console.log('Charts updated existing data point');
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating charts:', error);
+            }
+        },
+
+        updateChartData(chartName, labels, data) {
+            try {
+                const chart = this[chartName];
+                if (!chart) {
+                    console.log(`Chart ${chartName} not found`);
+                    return;
+                }
+
+                if (!chart.data) {
+                    console.log(`Chart ${chartName} data not ready`);
+                    return;
+                }
+
+                if (!chart.data.datasets || !chart.data.datasets[0]) {
+                    console.log(`Chart ${chartName} datasets not ready`);
+                    return;
+                }
+
+                // Update labels if provided
+                if (labels) {
+                    chart.data.labels = [...labels];
+                }
+                
+                // Update data
+                chart.data.datasets[0].data = [...data];
+                
+                // Update chart without resize to avoid fullSize error
+                chart.update('none');
+                
+                console.log(`Chart ${chartName} updated successfully`);
+                
+            } catch (error) {
+                console.error(`Error updating ${chartName}:`, error);
+                // Destroy and recreate the chart if it's corrupted
+                this.destroyAndRecreateChart(chartName);
+            }
+        },
+
+        destroyAndRecreateChart(chartName) {
+            try {
+                console.log(`Destroying and recreating ${chartName}`);
+                
+                // Destroy existing chart
+                if (this[chartName]) {
+                    this[chartName].destroy();
+                    this[chartName] = null;
+                }
+                
+                // Wait a bit then recreate
+                setTimeout(() => {
+                    this.initSingleChart(chartName);
+                }, 100);
+                
+            } catch (error) {
+                console.error(`Error destroying/recreating ${chartName}:`, error);
+            }
+        },
+
+        initSingleChart(chartName) {
+            try {
+                if (chartName === 'heartRateChart') {
+                    const heartRateCanvas = document.getElementById('heartRateChart');
+                    if (heartRateCanvas) {
+                        const heartRateCtx = heartRateCanvas.getContext('2d');
+                        this.heartRateChart = new Chart(heartRateCtx, {
+                            type: 'line',
+                            data: {
+                                labels: this.timeLabels,
+                                datasets: [{
+                                    label: 'Heart Rate (BPM)',
+                                    data: this.heartRateData,
+                                    borderColor: 'rgb(239, 68, 68)',
+                                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                    tension: 0.4,
+                                    fill: true,
+                                    pointRadius: 3,
+                                    pointHoverRadius: 5
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: false,
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    },
+                                    tooltip: {
+                                        mode: 'index',
+                                        intersect: false
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: false,
+                                        min: 0,
+                                        max: 200,
+                                        title: {
+                                            display: true,
+                                            text: 'BPM'
+                                        }
+                                    },
+                                    x: {
+                                        title: {
+                                            display: true,
+                                            text: 'Time'
+                                        }
+                                    }
+                                },
+                                interaction: {
+                                    mode: 'nearest',
+                                    axis: 'x',
+                                    intersect: false
+                                }
+                            }
+                        });
+                        console.log('Heart Rate chart recreated');
+                    }
+                } else if (chartName === 'spo2Chart') {
+                    const spo2Canvas = document.getElementById('spo2Chart');
+                    if (spo2Canvas) {
+                        const spo2Ctx = spo2Canvas.getContext('2d');
+                        this.spo2Chart = new Chart(spo2Ctx, {
+                            type: 'line',
+                            data: {
+                                labels: this.timeLabels,
+                                datasets: [{
+                                    label: 'SpO2 (%)',
+                                    data: this.spo2Data,
+                                    borderColor: 'rgb(59, 130, 246)',
+                                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                    tension: 0.4,
+                                    fill: true,
+                                    pointRadius: 3,
+                                    pointHoverRadius: 5
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                animation: false,
+                                plugins: {
+                                    legend: {
+                                        display: false
+                                    },
+                                    tooltip: {
+                                        mode: 'index',
+                                        intersect: false
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: false,
+                                        min: 0,
+                                        max: 100,
+                                        title: {
+                                            display: true,
+                                            text: '%'
+                                        }
+                                    },
+                                    x: {
+                                        title: {
+                                            display: true,
+                                            text: 'Time'
+                                        }
+                                    }
+                                },
+                                interaction: {
+                                    mode: 'nearest',
+                                    axis: 'x',
+                                    intersect: false
+                                }
+                            }
+                        });
+                        console.log('SpO2 chart recreated');
+                    }
+                }
+            } catch (error) {
+                console.error(`Error recreating ${chartName}:`, error);
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
